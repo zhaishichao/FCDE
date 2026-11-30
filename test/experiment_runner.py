@@ -15,6 +15,7 @@ from smote_variants.blind_smote import BlindSMOTE
 from smote_variants.mtgp_smote.mtgp_smote import MTGPSMOTESampler
 from smote_variants.dg_smote import DGSMOTE
 from smote_variants.gp_smote import GPSMOTE
+from smote_variants.gp_smote_single_obj import GPSMOTESingleObj
 
 warnings.filterwarnings("ignore")
 
@@ -42,8 +43,9 @@ def create_sampler(i, sampler_type, clf_type=None, sampler_params=None):
     Parameters
     ----------
     i : int, 迭代序号（随机种子使用 42 + i）
-    sampler_type : {'bs', 'mtgp', 'dg', 'gp'}
-        bs: BlindSMOTE, mtgp: MTGPSMOTESampler, dg: DGSMOTE, gp: GPSMOTE
+    sampler_type : {'bs', 'mtgp', 'dg', 'gp', 'gp_so'}
+        bs: BlindSMOTE, mtgp: MTGPSMOTESampler, dg: DGSMOTE, gp: GPSMOTE,
+        gp_so: GPSMOTESingleObj（单目标变体，保留目标由 keep_objective 指定）
     clf_type : str or None
         分类器类型，仅 BlindSMOTE 需要（其内部使用分类器评估适应度）。
     sampler_params : dict or None
@@ -55,6 +57,7 @@ def create_sampler(i, sampler_type, clf_type=None, sampler_params=None):
         - dg   : pop_size=30, cx_prob=0.8, mut_prob=0.2, n_gen=100, verbose=False
         - gp   : pop_size=30, cx_prob=0.8, mut_prob=0.2, n_gen=100,
                  verbose=False, remove_constraints=()
+        - gp_so: 同 gp，额外 keep_objective=1（保留目标编号，1 或 2）
     """
     p = sampler_params or {}
 
@@ -94,6 +97,17 @@ def create_sampler(i, sampler_type, clf_type=None, sampler_params=None):
             remove_constraints=p.get('remove_constraints', ()),
             random_state=42 + i)
 
+    if sampler_type == 'gp_so':
+        return GPSMOTESingleObj(
+            pop_size=p.get('pop_size', 30),
+            cx_prob=p.get('cx_prob', 0.8),
+            mut_prob=p.get('mut_prob', 0.2),
+            n_gen=p.get('n_gen', 100),
+            verbose=p.get('verbose', False),
+            remove_constraints=p.get('remove_constraints', ()),
+            keep_objective=p.get('keep_objective', 1),
+            random_state=42 + i)
+
     raise ValueError(f"Unknown sampler type: {sampler_type}")
 
 
@@ -106,7 +120,7 @@ def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params
     Parameters
     ----------
     clf_type : {'knn', 'dt', 'svm'}, 分类器类型
-    sampler_type : {'bs', 'mtgp', 'dg', 'gp'}, 采样器类型
+    sampler_type : {'bs', 'mtgp', 'dg', 'gp', 'gp_so'}, 采样器类型
     dataset_names : list, 数据集名称列表
     n_runs : int, 重复运行次数
     sampler_params : dict or None, 采样器超参数（见 create_sampler）
