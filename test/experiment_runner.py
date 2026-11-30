@@ -111,11 +111,12 @@ def create_sampler(i, sampler_type, clf_type=None, sampler_params=None):
     raise ValueError(f"Unknown sampler type: {sampler_type}")
 
 
-def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params=None):
+def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params=None,
+                   variant=None):
     """运行 SMOTE 过采样实验，遍历数据集并评估分类性能。
 
-    save_path、save_subfolder、mean_filename 由 clf_type 和 sampler_type
-    自动推导，无需手动指定。
+    save_path、mean_filename 由 clf_type、sampler_type 与 variant 自动推导，
+    无需手动指定。
 
     Parameters
     ----------
@@ -124,8 +125,15 @@ def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params
     dataset_names : list, 数据集名称列表
     n_runs : int, 重复运行次数
     sampler_params : dict or None, 采样器超参数（见 create_sampler）
+    variant : str or None, 消融变种名称（如 're_g1'、'keep_obj1'）
+        用于区分同一采样器下的不同消融变种，保存到单独子目录
+        ../results/{sampler_type}/{variant}/{clf_type}/；
+        None（默认）表示无变种，保存到 ../results/{sampler_type}/{clf_type}/。
     """
-    save_path = f'../results/{sampler_type}/{clf_type}/'
+    if variant:
+        save_path = f'../results/{sampler_type}/{variant}/{clf_type}/'
+    else:
+        save_path = f'../results/{sampler_type}/{clf_type}/'
     mean_filename = f'mean_{sampler_type}.csv'
     os.makedirs(save_path, exist_ok=True)
 
