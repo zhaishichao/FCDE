@@ -17,7 +17,8 @@ from sklearn.manifold import TSNE
 
 
 def plot_tsne(X, y, show_legend=False, ax=None, title=None, save_path=None,
-              tick_labelsize=18, legend_fontsize=18, legend_loc="upper left"):
+              tick_labelsize=18, legend_fontsize=18, legend_loc="upper left",
+              annot=None):
     """t-SNE二维降维并绘制散点图。
 
     Parameters
@@ -31,6 +32,7 @@ def plot_tsne(X, y, show_legend=False, ax=None, title=None, save_path=None,
     tick_labelsize : int, 刻度数字大小（默认 18）
     legend_fontsize : int, 图例文字大小（默认 18）
     legend_loc : str, 图例位置（默认 "upper left"）
+    annot : str or None, 子图底部居中的注释文字（如 Trustworthiness T(5)=xx.xx%）
     """
     # 确定多数类 / 少数类（排除合成样本标签2）
     unique, counts = np.unique(y[y != 2], return_counts=True)
@@ -103,20 +105,27 @@ def plot_tsne(X, y, show_legend=False, ax=None, title=None, save_path=None,
         ax.grid(False)
         if title is not None:
             ax.set_title(title, fontsize=30, fontweight='bold', pad=15)  # pad：标题与子图间距
+        if annot is not None:
+            ax.set_title(annot, fontsize=tick_labelsize + 2,
+                         fontname='Times New Roman', fontweight='normal', pad=6)  # 顶部居中，靠近图形
     else:
         plt.xlabel("")
         plt.ylabel("")
         plt.xticks(color="black", fontsize=tick_labelsize)  # fontsize：刻度数字大小
         plt.yticks(color="black", fontsize=tick_labelsize)
         plt.grid(False)       # 去掉网格线
+        if annot is not None:
+            plt.title(annot, fontsize=tick_labelsize + 2,
+                      fontname='Times New Roman', fontweight='normal', pad=6)  # 顶部居中，靠近图形
         plt.tight_layout()    # 自动收紧边距，避免标签溢出裁切
         if save_path is not None:
             plt.savefig(save_path, dpi=300)  # dpi：分辨率，越大越清晰但文件体积越大
-        plt.show()
+        # plt.show()
 
 
 def plot_single_group(dataset_names, titles, file_names, root_path, save_dir,
-                      suffix, legend_rule):
+                      suffix, legend_rule, trustworthiness=None,
+                      legend_loc="upper left"):
     """为每个数据集生成一张独立的 t-SNE 散点图。
 
     Parameters
@@ -131,15 +140,24 @@ def plot_single_group(dataset_names, titles, file_names, root_path, save_dir,
         保存文件名后缀（如 "bs"、"dg"、"gp"）。
     legend_rule : callable
         legend_rule(title) -> bool，决定该子图是否显示图例。
+    trustworthiness : dict or None
+        标题 -> 可信度比值（如 {'D5': 0.9787}）。仅这些标题会在子图底部居中标注
+        "Trustworthiness T(5)=xx.xx%"。
+    legend_loc : str
+        图例位置（如 "upper left" / "lower left"）。
     """
     os.makedirs(save_dir, exist_ok=True)
     for dataset_name, title, file_name in zip(dataset_names, titles, file_names):
         df = pd.read_csv(os.path.join(root_path, file_name))
         X = df.iloc[:, :-1].values
         y = df.iloc[:, -1].values
+        annot = None
+        if trustworthiness and title in trustworthiness:
+            annot = f"Trustworthiness T(5)={trustworthiness[title] * 100:.2f}%"
         save_name = f"{dataset_name}_{title.lower()}_{suffix}"
         plot_tsne(X, y, show_legend=legend_rule(title),
-                  save_path=os.path.join(save_dir, save_name + ".pdf"))
+                  save_path=os.path.join(save_dir, save_name + ".pdf"),
+                  annot=annot, legend_loc=legend_loc)
 
 
 def plot_grid(titles, file_names, root_path, save_dir, output_name,

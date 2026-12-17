@@ -7,7 +7,7 @@
 @attribute Alm1 real [0.03, 1.0]
 @attribute Alm2 real [0.0, 0.99]
 @attribute Class {positive, negative}   
-@inputs Mcg, Gvh, Lip, Chg, Aac, Alm1, Alm2
+nisuo1 Mcg, Gvh, Lip, Chg, Aac, Alm1, Alm2
 @outputs Class
 @data
 0.68, 0.49, 1.0, 0.5, 0.62, 0.55, 0.28, negative

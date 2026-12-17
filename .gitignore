@@ -3,3 +3,5 @@
 .claude
 /experimental_data_process/raw_data/
 **/raw_data
+__pycache__/
+*.py[cod]

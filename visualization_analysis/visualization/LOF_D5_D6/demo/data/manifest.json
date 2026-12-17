@@ -1,0 +1,134 @@
+{
+  "Blind": {
+    "method_key": "bs",
+    "files": [
+      {
+        "dataset": "wisconsin",
+        "source": "bs和mt\\wisconsin_2_X_train_res_bs.csv",
+        "dest": "t-sne\\Blind\\wisconsin.csv",
+        "shape": [
+          648,
+          10
+        ],
+        "label_counts": {
+          "0": 311,
+          "2": 170,
+          "1": 167
+        }
+      },
+      {
+        "dataset": "pima",
+        "source": "bs和mt\\pima_3_X_train_res_bs.csv",
+        "dest": "t-sne\\Blind\\pima.csv",
+        "shape": [
+          733,
+          9
+        ],
+        "label_counts": {
+          "0": 350,
+          "2": 196,
+          "1": 187
+        }
+      }
+    ]
+  },
+  "GP": {
+    "method_key": "gp",
+    "files": [
+      {
+        "dataset": "wisconsin",
+        "source": "ds和dg\\wisconsin_1_X_train_res_dg.csv",
+        "dest": "t-sne\\GP\\wisconsin.csv",
+        "shape": [
+          622,
+          10
+        ],
+        "label_counts": {
+          "0": 311,
+          "1": 167,
+          "2": 144
+        }
+      },
+      {
+        "dataset": "pima",
+        "source": "ds和dg\\pima_4_X_train_res_dg.csv",
+        "dest": "t-sne\\GP\\pima.csv",
+        "shape": [
+          700,
+          9
+        ],
+        "label_counts": {
+          "0": 350,
+          "1": 187,
+          "2": 163
+        }
+      }
+    ]
+  },
+  "MTGP": {
+    "method_key": "mtgp",
+    "files": [
+      {
+        "dataset": "wisconsin",
+        "source": "ds和dg\\wisconsin_2_X_train_res_ds.csv",
+        "dest": "t-sne\\MTGP\\wisconsin.csv",
+        "shape": [
+          622,
+          10
+        ],
+        "label_counts": {
+          "0": 311,
+          "1": 167,
+          "2": 144
+        }
+      },
+      {
+        "dataset": "pima",
+        "source": "ds和dg\\pima_2_X_train_res_ds.csv",
+        "dest": "t-sne\\MTGP\\pima.csv",
+        "shape": [
+          700,
+          9
+        ],
+        "label_counts": {
+          "0": 350,
+          "1": 187,
+          "2": 163
+        }
+      }
+    ]
+  },
+  "DG": {
+    "method_key": "dg",
+    "files": [
+      {
+        "dataset": "wisconsin",
+        "source": "ds和dg\\wisconsin_5_X_train_res_ds.csv",
+        "dest": "t-sne\\DG\\wisconsin.csv",
+        "shape": [
+          622,
+          10
+        ],
+        "label_counts": {
+          "0": 311,
+          "1": 167,
+          "2": 144
+        }
+      },
+      {
+        "dataset": "pima",
+        "source": "ds和dg\\pima_4_X_train_res_ds.csv",
+        "dest": "t-sne\\DG\\pima.csv",
+        "shape": [
+          700,
+          9
+        ],
+        "label_counts": {
+          "0": 350,
+          "1": 187,
+          "2": 163
+        }
+      }
+    ]
+  }
+}

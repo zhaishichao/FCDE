@@ -7,6 +7,9 @@ import warnings
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.svm import SVC
+from sklearn.naive_bayes import GaussianNB
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.neural_network import MLPClassifier
 
 from metric import fit_pred, metric
 from data_preprocess import data_loader, data_preprocess
@@ -20,20 +23,33 @@ from smote_variants.gp_smote_single_obj import GPSMOTESingleObj
 warnings.filterwarnings("ignore")
 
 
-def create_clf(i, clf_type):
+def create_clf(i, clf_type, clf_params=None):
     """根据类型字符串创建分类器。
 
     Parameters
     ----------
     i : int, 迭代序号，用于设置 random_state
-    clf_type : {'knn', 'dt', 'svm'}
+    clf_type : {'knn', 'dt', 'svm', 'nb', 'rf', 'mlp'}
+    clf_params : dict or None, 分类器超参数（mlp 用于按数据集调参）
     """
+    clf_params = clf_params or {}
     if clf_type == 'knn':
         return KNeighborsClassifier()
     elif clf_type == 'dt':
         return DecisionTreeClassifier(random_state=42 + i)
     elif clf_type == 'svm':
         return SVC(kernel='linear', C=1.0, probability=True, random_state=42 + i)
+    elif clf_type == 'nb':
+        return GaussianNB()
+    elif clf_type == 'rf':
+        return RandomForestClassifier(random_state=42 + i, n_estimators=50)
+    elif clf_type == 'mlp':
+        return MLPClassifier(
+            hidden_layer_sizes=tuple(clf_params.get('hidden_layer_sizes', (100,))),
+            learning_rate_init=clf_params.get('learning_rate_init', 0.001),
+            max_iter=clf_params.get('max_iter', 200),
+            random_state=42 + i,
+        )
     raise ValueError(f"Unknown classifier type: {clf_type}")
 
 
@@ -112,7 +128,7 @@ def create_sampler(i, sampler_type, clf_type=None, sampler_params=None):
 
 
 def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params=None,
-                   variant=None):
+                   variant=None, clf_params=None):
     """运行 SMOTE 过采样实验，遍历数据集并评估分类性能。
 
     save_path、mean_filename 由 clf_type、sampler_type 与 variant 自动推导，
@@ -120,11 +136,13 @@ def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params
 
     Parameters
     ----------
-    clf_type : {'knn', 'dt', 'svm'}, 分类器类型
-    sampler_type : {'bs', 'mtgp', 'dg', 'gp', 'gp_so'}, 采样器类型
+    clf_type : {'knn', 'dt', 'svm', 'nb', 'rf', 'mlp'}, 分类器类型
+    sampler_type : {'bs', 'mtgp', 'dg', 'gp', 'gp_so', 'none'}, 采样器类型
+        'none' 表示不做任何过采样（原始数据的对照实验）
     dataset_names : list, 数据集名称列表
     n_runs : int, 重复运行次数
     sampler_params : dict or None, 采样器超参数（见 create_sampler）
+    clf_params : dict or None, 数据集名 -> 分类器超参数字典（mlp 按数据集调参时使用）
     variant : str or None, 消融变种名称（如 're_g1'、'keep_obj1'）
         用于区分同一采样器下的不同消融变种，保存到单独子目录
         ../results/{sampler_type}/{variant}/{clf_type}/；
@@ -149,12 +167,15 @@ def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params
         num_instances, num_features = X.shape
 
         for i in range(n_runs):
-            clf = create_clf(i, clf_type)
+            clf = create_clf(i, clf_type, (clf_params or {}).get(datasetname))
             X_train, X_test, y_train, y_test = data_preprocess(
                 X, y, standard=True, random_state=42 + i)
 
-            sampler = create_sampler(i, sampler_type, clf_type, sampler_params)
-            X_res, y_res = sampler.fit_resample(X_train, y_train)
+            if sampler_type == 'none':
+                X_res, y_res = X_train, y_train
+            else:
+                sampler = create_sampler(i, sampler_type, clf_type, sampler_params)
+                X_res, y_res = sampler.fit_resample(X_train, y_train)
             X_shuffled, y_shuffled = shuffle(X_res, y_res, random_state=42 + i)
 
             y_pred, y_prob = fit_pred(
@@ -172,8 +193,8 @@ def run_experiment(clf_type, sampler_type, dataset_names, n_runs, sampler_params
         ]
 
         df_run.to_csv(os.path.join(save_path, datasetname + '.csv'),
-                       encoding='utf_8_sig', index=False)
+                      encoding='utf_8_sig', index=False)
         df_mean.to_csv(os.path.join(save_path, mean_filename),
-                        encoding='utf_8_sig', index=False)
+                       encoding='utf_8_sig', index=False)
 
     print('########\t 结束执行！\t########')
